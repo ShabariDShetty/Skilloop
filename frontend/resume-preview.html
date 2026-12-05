@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Resume Preview — Skill Loop</title>
+    <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+    <header class="navbar">
+        <div class="container navbar-inner">
+            <a href="dashboard.html" class="brand">
+                <span class="brand-mark" aria-hidden="true">SL</span>
+                <span>SKILL LOOP</span>
+            </a>
+
+            <button class="nav-toggle" id="navToggle" type="button" aria-label="Toggle Navigation">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <line x1="3" y1="12" x2="21" y2="12"></line>
+                    <line x1="3" y1="18" x2="21" y2="18"></line>
+                </svg>
+            </button>
+
+            <ul class="nav-links" id="navLinks">
+                <li><a href="dashboard.html">Dashboard</a></li>
+                <li><a href="create-resume.html">Create Resume</a></li>
+                <li><a href="improve-resume.html">Resume Analyzer</a></li>
+                <li><a href="skills.html">Roadmap &amp; Jobs</a></li>
+                <li><a href="resume-preview.html" class="active">Preview</a></li>
+                <li><a href="profile.html">Profile</a></li>
+            </ul>
+
+            <div class="nav-actions">
+                <span id="navUserName" style="font-size: 0.88rem; font-weight: 600; color: var(--text-secondary);"></span>
+                <button type="button" id="logoutBtn" class="btn btn-secondary btn-sm">Logout</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container page-shell" id="resumePreviewContainer">
+        <div id="previewAlert" class="hidden no-print" role="alert"></div>
+
+        <div class="card resume-toolbar no-print">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; flex: 1;">
+                <select id="resumeSelector" class="form-control" style="max-width: 260px;" aria-label="Select Resume"></select>
+                <input type="text" id="previewResumeTitle" class="form-control" style="max-width: 240px;" placeholder="Resume Title" aria-label="Resume Title" />
+                <button type="button" id="previewSaveBtn" class="btn btn-soft btn-sm">Save Resume</button>
+            </div>
+
+            <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+                <a href="create-resume.html" id="editResumeLink" class="btn btn-secondary btn-sm">Edit Resume</a>
+                <button type="button" id="printResumeBtn" class="btn btn-secondary btn-sm">Print Resume</button>
+                <button type="button" id="downloadPdfBtn" class="btn btn-primary btn-sm">Download as PDF</button>
+            </div>
+        </div>
+
+        <article id="resumeSheet" class="resume-sheet">
+            <p style="color: var(--text-muted); text-align: center;">Loading resume preview...</p>
+        </article>
+    </main>
+
+    <!-- Browser-side PDF library (falls back to window.print() if offline) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/resume.js"></script>
+</body>
+</html>

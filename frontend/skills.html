@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Learning Roadmap, Tracker &amp; Jobs — Skill Loop</title>
+    <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+    <header class="navbar">
+        <div class="container navbar-inner">
+            <a href="dashboard.html" class="brand">
+                <span class="brand-mark" aria-hidden="true">SL</span>
+                <span>SKILL LOOP</span>
+            </a>
+
+            <button class="nav-toggle" id="navToggle" type="button" aria-label="Toggle Navigation">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <line x1="3" y1="12" x2="21" y2="12"></line>
+                    <line x1="3" y1="18" x2="21" y2="18"></line>
+                </svg>
+            </button>
+
+            <ul class="nav-links" id="navLinks">
+                <li><a href="dashboard.html">Dashboard</a></li>
+                <li><a href="create-resume.html">Create Resume</a></li>
+                <li><a href="improve-resume.html">Resume Analyzer</a></li>
+                <li><a href="skills.html" class="active">Roadmap &amp; Jobs</a></li>
+                <li><a href="resume-preview.html">Preview</a></li>
+                <li><a href="profile.html">Profile</a></li>
+            </ul>
+
+            <div class="nav-actions">
+                <span id="navUserName" style="font-size: 0.88rem; font-weight: 600; color: var(--text-secondary);"></span>
+                <button type="button" id="logoutBtn" class="btn btn-secondary btn-sm">Logout</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container page-shell">
+        <div class="page-header">
+            <div>
+                <h1>Learning Roadmap, Tracker &amp; Job Opportunities</h1>
+                <p class="page-subtitle">See your role match score, follow your visual course map, track weekly study progress, and explore matching jobs.</p>
+            </div>
+        </div>
+
+        <div id="skillsAlert" class="hidden" role="alert"></div>
+
+        <!-- Target Role Selector -->
+        <section class="card" style="margin-bottom: 24px;">
+            <form id="skillRecommendForm" style="display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end;">
+                <div class="form-group" style="flex: 1; min-width: 240px; margin-bottom: 0;">
+                    <label class="form-label" for="targetJobRole">Target Job Role *</label>
+                    <input type="text" id="targetJobRole" class="form-control" placeholder="e.g., Full Stack Developer, Data Analyst, Cloud Engineer" required />
+                </div>
+                <button type="submit" id="analyzeSkillsBtn" class="btn btn-primary btn-lg">Generate Roadmap &amp; Plan</button>
+            </form>
+        </section>
+
+        <!-- Visual Match + Branching Learning Roadmap Tree (Shown after search) -->
+        <section id="roadmapTreeSection" class="hidden"></section>
+
+        <!-- 4-Week Study Plan (Shown after search) & Skill Learning Tracker -->
+        <section class="grid" style="gap: 20px; margin-bottom: 24px;">
+            <div id="studyPlanCard" class="card hidden">
+                <div class="card-header">
+                    <h2 class="card-title">4-Week Study Plan</h2>
+                    <span id="studyPlanProgressBadge" class="badge badge-success">0% Done</span>
+                </div>
+                <div class="match-bar-track" style="margin-top: 0;">
+                    <div id="studyPlanProgressBar" class="match-bar-fill" style="width: 0%;"></div>
+                </div>
+                <div id="studyPlanList" class="grid grid-2" style="gap: 12px;"></div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Skill Learning Tracker</h2>
+                    <span id="trackerSummaryBadge" class="badge">0 Skills</span>
+                </div>
+                <form id="addManualSkillForm" class="form-grid" style="grid-template-columns: 1.3fr 1fr auto; align-items: end; margin-bottom: 16px;">
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label class="form-label" for="newSkillName">Add Skill to Track</label>
+                        <input type="text" id="newSkillName" class="form-control" placeholder="e.g., Docker, Python, SQL" required />
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label class="form-label" for="newSkillCategory">Category</label>
+                        <select id="newSkillCategory" class="form-control">
+                            <option value="Technical">Technical</option>
+                            <option value="Frontend">Frontend</option>
+                            <option value="Backend">Backend</option>
+                            <option value="Database">Database</option>
+                            <option value="Cloud">Cloud</option>
+                            <option value="Tools">Tools</option>
+                            <option value="Soft Skills">Soft Skills</option>
+                        </select>
+                    </div>
+                    <input type="hidden" id="newSkillProficiency" value="Beginner" />
+                    <button type="submit" id="addManualSkillBtn" class="btn btn-primary">Track</button>
+                </form>
+
+                <div style="overflow-x: auto;">
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <thead>
+                            <tr style="border-bottom: 1px solid var(--border); text-align: left; font-size: 0.84rem; color: var(--text-muted);">
+                                <th style="padding: 8px;">Skill</th>
+                                <th style="padding: 8px;">Learning Stage</th>
+                                <th style="padding: 8px; text-align: right;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="savedSkillsTableBody">
+                            <tr><td colspan="3" style="padding: 14px; color: var(--text-muted);">Loading your tracked skills...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Job Opportunities Matched to Your Skills (Shown after search) -->
+        <section id="jobsSectionCard" class="card hidden">
+            <div class="card-header">
+                <h2 class="card-title">Job Opportunities for <span id="jobsRoleHeading" style="color: var(--primary);">Your Target Role</span></h2>
+                <span class="badge badge-success">Live Job Portals</span>
+            </div>
+            <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 16px;">
+                Roles ranked by how closely they match your tracked skills, with direct links to LinkedIn, Indeed, Naukri, and Internshala.
+            </p>
+            <div id="jobOpportunitiesGrid" class="grid grid-2"></div>
+        </section>
+    </main>
+
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/skills.js"></script>
+</body>
+</html>

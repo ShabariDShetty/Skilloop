@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Skill Loop — Build Your Skills. Shape Your Future.</title>
+    <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <header class="navbar">
+        <div class="container navbar-inner">
+            <a href="index.html" class="brand">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+                        <path d="M2 17l10 5 10-5"></path>
+                        <path d="M2 12l10 5 10-5"></path>
+                    </svg>
+                </span>
+                <span>SKILL LOOP</span>
+            </a>
+
+            <button class="nav-toggle" id="navToggle" type="button" aria-label="Toggle Navigation">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <line x1="3" y1="12" x2="21" y2="12"></line>
+                    <line x1="3" y1="18" x2="21" y2="18"></line>
+                </svg>
+            </button>
+
+            <ul class="nav-links" id="navLinks">
+                <li><a href="#home" class="active">Home</a></li>
+                <li><a href="#features">Features</a></li>
+                <li><a href="#how-it-works">How It Works</a></li>
+                <li><a href="#about">About</a></li>
+                <li><a href="login.html">Login</a></li>
+            </ul>
+
+            <div class="nav-actions">
+                <a href="signup.html" class="btn btn-primary btn-sm">Get Started</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="container hero-grid">
+            <div>
+                <div class="hero-eyebrow">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                    </svg>
+                    Build Your Skills. Shape Your Future.
+                </div>
+                <h1>Your Career Journey Starts With a Strong Resume.</h1>
+                <p class="hero-desc">
+                    Skill Loop helps students and job seekers build ATS-friendly resumes, analyze existing PDF or DOCX resumes with Anthropic Claude AI, and discover missing skills tailored to their target career roles.
+                </p>
+                <div class="hero-ctas">
+                    <a href="signup.html" class="btn btn-primary btn-lg">
+                        Get Started Free
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                            <polyline points="12 5 19 12 12 19"></polyline>
+                        </svg>
+                    </a>
+                    <a href="create-resume.html" class="btn btn-secondary btn-lg">Create Resume</a>
+                </div>
+            </div>
+
+            <div class="hero-preview-card">
+                <div class="card-header" style="margin-bottom: 14px;">
+                    <span class="badge badge-ai">Claude AI Resume &amp; Skill Insights</span>
+                    <span class="badge badge-success">MySQL Synced</span>
+                </div>
+                <h3 style="margin-bottom: 8px;">Full Stack Developer Profile</h3>
+                <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 18px;">
+                    Build structured resumes, upload drafts for AI feedback, and track role-ready skills in one workspace.
+                </p>
+                <div class="skill-chip-grid" style="margin-bottom: 18px;">
+                    <span class="skill-chip">HTML5 &amp; CSS3</span>
+                    <span class="skill-chip">JavaScript ES6+</span>
+                    <span class="skill-chip">PHP &amp; PDO</span>
+                    <span class="skill-chip">MySQL</span>
+                    <span class="skill-chip" style="border-color: var(--primary); color: var(--primary);">+ AI Skill Gap Analysis</span>
+                </div>
+                <div class="ai-panel" style="padding: 14px;">
+                    <div style="font-size: 0.84rem; font-weight: 700; color: var(--primary); margin-bottom: 4px;">AI Recommendation Preview</div>
+                    <p style="font-size: 0.86rem; color: var(--text-secondary);">
+                        "Highlight database query optimization in your project summary and add automated API testing to strengthen readiness for Junior Full Stack roles."
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="section" id="features">
+        <div class="container">
+            <div class="section-header">
+                <h2>Everything You Need to Land Your Next Role</h2>
+                <p>Designed specifically for students, graduates, and career switchers seeking structured resumes and clear skill roadmaps.</p>
+            </div>
+
+            <div class="grid grid-3">
+                <article class="card card-hover">
+                    <div class="feature-icon">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                            <polyline points="14 2 14 8 20 8"></polyline>
+                            <line x1="16" y1="13" x2="8" y2="13"></line>
+                            <line x1="16" y1="17" x2="8" y2="17"></line>
+                        </svg>
+                    </div>
+                    <h3>Guided Resume Builder</h3>
+                    <p style="color: var(--text-muted); margin-top: 8px; font-size: 0.94rem;">
+                        Add multiple education entries, projects, internships, and skills dynamically, with instant saving to MySQL.
+                    </p>
+                </article>
+
+                <article class="card card-hover">
+                    <div class="feature-icon">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="17 8 12 3 7 8"></polyline>
+                            <line x1="12" y1="3" x2="12" y2="15"></line>
+                        </svg>
+                    </div>
+                    <h3>PDF &amp; DOCX Resume Analyzer</h3>
+                    <p style="color: var(--text-muted); margin-top: 8px; font-size: 0.94rem;">
+                        Upload an existing PDF or Word resume. Our PHP backend extracts text and sends it to Claude AI for actionable suggestions.
+                    </p>
+                </article>
+
+                <article class="card card-hover">
+                    <div class="feature-icon">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="12" y1="16" x2="12" y2="12"></line>
+                            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                        </svg>
+                    </div>
+                    <h3>AI Skill Gap Discovery</h3>
+                    <p style="color: var(--text-muted); margin-top: 8px; font-size: 0.94rem;">
+                        Compare your current skills against your target job role to uncover missing technical and soft skills with clear explanations.
+                    </p>
+                </article>
+
+                <article class="card card-hover">
+                    <div class="feature-icon">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 20h9"></path>
+                            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                        </svg>
+                    </div>
+                    <h3>AI Summary &amp; Project Polish</h3>
+                    <p style="color: var(--text-muted); margin-top: 8px; font-size: 0.94rem;">
+                        Generate tailored career summaries and refine project wording using Claude AI without fabricating fake achievements.
+                    </p>
+                </article>
+
+                <article class="card card-hover">
+                    <div class="feature-icon">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="6 9 6 2 18 2 18 9"></polyline>
+                            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+                            <rect x="6" y="14" width="12" height="8"></rect>
+                        </svg>
+                    </div>
+                    <h3>Print &amp; PDF Export</h3>
+                    <p style="color: var(--text-muted); margin-top: 8px; font-size: 0.94rem;">
+                        Preview your resume in a crisp, recruiter-ready layout and print or download it directly as a PDF from your browser.
+                    </p>
+                </article>
+
+                <article class="card card-hover">
+                    <div class="feature-icon">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                        </svg>
+                    </div>
+                    <h3>Secure Personal Workspace</h3>
+                    <p style="color: var(--text-muted); margin-top: 8px; font-size: 0.94rem;">
+                        Protected with PHP sessions, bcrypt password hashing, CSRF tokens, and PDO prepared statements across every endpoint.
+                    </p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works Section -->
+    <section class="section" id="how-it-works" style="background: rgba(255, 255, 255, 0.65); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
+        <div class="container">
+            <div class="section-header">
+                <h2>How Skill Loop Works</h2>
+                <p>Four simple steps from blank page or rough draft to a confident job application.</p>
+            </div>
+
+            <div class="grid grid-4">
+                <div class="card">
+                    <div class="step-number">1</div>
+                    <h3>Create Your Account</h3>
+                    <p style="color: var(--text-muted); margin-top: 8px; font-size: 0.92rem;">
+                        Sign up in seconds to unlock your personal resume dashboard and skills library.
+                    </p>
+                </div>
+                <div class="card">
+                    <div class="step-number">2</div>
+                    <h3>Build or Upload</h3>
+                    <p style="color: var(--text-muted); margin-top: 8px; font-size: 0.92rem;">
+                        Enter your education, projects, and experience—or upload an existing PDF/DOCX resume.
+                    </p>
+                </div>
+                <div class="card">
+                    <div class="step-number">3</div>
+                    <h3>Get Claude AI Insights</h3>
+                    <p style="color: var(--text-muted); margin-top: 8px; font-size: 0.92rem;">
+                        Generate tailored summaries, receive structured feedback, and pinpoint missing role skills.
+                    </p>
+                </div>
+                <div class="card">
+                    <div class="step-number">4</div>
+                    <h3>Export &amp; Upskill</h3>
+                    <p style="color: var(--text-muted); margin-top: 8px; font-size: 0.92rem;">
+                        Save recommended skills to your profile and export a clean PDF resume ready for recruiters.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section class="section" id="about">
+        <div class="container">
+            <div class="card" style="padding: 36px; display: grid; grid-template-columns: 1.4fr 0.6fr; gap: 28px; align-items: center;">
+                <div>
+                    <span class="badge" style="margin-bottom: 12px;">About Skill Loop</span>
+                    <h2>Built for Students &amp; Emerging Professionals</h2>
+                    <p style="color: var(--text-secondary); margin-top: 12px;">
+                        Skill Loop combines a structured relational MySQL workspace with Anthropic Claude AI to bridge the gap between what candidates currently showcase and what target roles actually demand. Every piece of resume content stays under your control—AI acts strictly as a transparent assistant.
+                    </p>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 12px;">
+                    <a href="signup.html" class="btn btn-primary btn-lg">Create Free Account</a>
+                    <a href="login.html" class="btn btn-secondary btn-lg">Sign In to Dashboard</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div>
+                    <div class="brand" style="color: #fff; margin-bottom: 10px;">
+                        <span class="brand-mark" aria-hidden="true">SL</span>
+                        <span>SKILL LOOP</span>
+                    </div>
+                    <p style="font-size: 0.92rem; max-width: 340px;">
+                        Build Your Skills. Shape Your Future. An AI-powered resume builder and skill enhancement platform.
+                    </p>
+                </div>
+                <div>
+                    <h4>Platform</h4>
+                    <ul>
+                        <li><a href="#home">Home</a></li>
+                        <li><a href="#features">Features</a></li>
+                        <li><a href="#how-it-works">How It Works</a></li>
+                        <li><a href="login.html">Login</a></li>
+                        <li><a href="signup.html">Sign Up</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4>Contact &amp; Links</h4>
+                    <ul>
+                        <li><a href="mailto:support@skillloop.local">support@skillloop.local</a></li>
+                        <li><a href="https://github.com/" target="_blank" rel="noopener noreferrer">GitHub Repository</a></li>
+                        <li><a href="https://linkedin.com/" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <span>&copy; 2026 Skill Loop. All rights reserved.</span>
+                <span>Powered by HTML5, CSS3, Vanilla JS, PHP PDO, MySQL &amp; Claude AI</span>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+</body>
+</html>

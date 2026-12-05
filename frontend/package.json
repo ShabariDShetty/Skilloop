@@ -1,0 +1,9 @@
+{
+  "name": "skill-loop-frontend",
+  "version": "2.0.0",
+  "description": "Skill Loop - Local Node.js static development server for frontend",
+  "scripts": {
+    "dev": "node dev-server.js",
+    "start": "node dev-server.js"
+  }
+}

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sign Up — Skill Loop</title>
+    <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+    <header class="navbar">
+        <div class="container navbar-inner">
+            <a href="index.html" class="brand">
+                <span class="brand-mark" aria-hidden="true">SL</span>
+                <span>SKILL LOOP</span>
+            </a>
+            <div class="nav-actions">
+                <a href="index.html" class="btn btn-secondary btn-sm">Back to Home</a>
+                <a href="login.html" class="btn btn-soft btn-sm">Login</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="auth-wrapper">
+        <div class="auth-card">
+            <span class="badge" style="margin-bottom: 12px;">Get Started</span>
+            <h1>Create your Skill Loop account</h1>
+            <p class="page-subtitle" style="margin-bottom: 22px;">Build Your Skills. Shape Your Future.</p>
+
+            <div id="authAlert" class="hidden" role="alert"></div>
+
+            <form id="signupForm" novalidate>
+                <div class="form-group">
+                    <label class="form-label" for="fullName">Full Name</label>
+                    <input class="form-control" type="text" id="fullName" name="full_name" placeholder="e.g., Priya Nair" required autocomplete="name" />
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="email">Email Address</label>
+                    <input class="form-control" type="email" id="email" name="email" placeholder="you@example.com" required autocomplete="email" />
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="password">Password</label>
+                    <input class="form-control" type="password" id="password" name="password" placeholder="Minimum 8 characters" minlength="8" required autocomplete="new-password" />
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="confirmPassword">Confirm Password</label>
+                    <input class="form-control" type="password" id="confirmPassword" name="confirm_password" placeholder="Re-enter your password" minlength="8" required autocomplete="new-password" />
+                </div>
+
+                <button type="submit" id="signupSubmitBtn" class="btn btn-primary btn-lg" style="width: 100%; margin-top: 6px;">
+                    Create Account
+                </button>
+            </form>
+
+            <p class="auth-footer">
+                Already have an account? <a href="login.html"><strong>Log in here</strong></a>
+            </p>
+        </div>
+    </main>
+
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+</body>
+</html>

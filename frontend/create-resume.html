@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Create Resume — Skill Loop</title>
+    <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+    <header class="navbar">
+        <div class="container navbar-inner">
+            <a href="dashboard.html" class="brand">
+                <span class="brand-mark" aria-hidden="true">SL</span>
+                <span>SKILL LOOP</span>
+            </a>
+
+            <button class="nav-toggle" id="navToggle" type="button" aria-label="Toggle Navigation">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <line x1="3" y1="12" x2="21" y2="12"></line>
+                    <line x1="3" y1="18" x2="21" y2="18"></line>
+                </svg>
+            </button>
+
+            <ul class="nav-links" id="navLinks">
+                <li><a href="dashboard.html">Dashboard</a></li>
+                <li><a href="create-resume.html" class="active">Create Resume</a></li>
+                <li><a href="improve-resume.html">Resume Analyzer</a></li>
+                <li><a href="skills.html">Roadmap &amp; Jobs</a></li>
+                <li><a href="resume-preview.html">Preview</a></li>
+                <li><a href="profile.html">Profile</a></li>
+            </ul>
+
+            <div class="nav-actions">
+                <span id="navUserName" style="font-size: 0.88rem; font-weight: 600; color: var(--text-secondary);"></span>
+                <button type="button" id="logoutBtn" class="btn btn-secondary btn-sm">Logout</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container page-shell">
+        <div class="page-header">
+            <div>
+                <h1 id="builderPageTitle">Create Resume</h1>
+                <p class="page-subtitle">Fill in your verified background and use Claude AI to polish your career summary and project descriptions.</p>
+            </div>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <a href="dashboard.html" class="btn btn-secondary btn-sm">Back to Dashboard</a>
+            </div>
+        </div>
+
+        <div id="resumeAlert" class="hidden" role="alert"></div>
+
+        <form id="resumeBuilderForm" novalidate>
+            <!-- Section 1: Personal Information -->
+            <section class="card" style="margin-bottom: 22px;">
+                <div class="card-header">
+                    <h2 class="card-title">1. Personal Information</h2>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label" for="resumeTitle">Resume Title</label>
+                        <input type="text" id="resumeTitle" class="form-control" placeholder="e.g., Full Stack Developer Resume" />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="fullName">Full Name *</label>
+                        <input type="text" id="fullName" class="form-control" required placeholder="e.g., Aarav Sharma" />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="email">Email *</label>
+                        <input type="email" id="email" class="form-control" required placeholder="you@example.com" />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="phone">Phone Number</label>
+                        <input type="text" id="phone" class="form-control" placeholder="+91 98765 43210" />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="location">Location</label>
+                        <input type="text" id="location" class="form-control" placeholder="City, Country" />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="linkedinUrl">LinkedIn URL</label>
+                        <input type="url" id="linkedinUrl" class="form-control" placeholder="https://linkedin.com/in/username" />
+                    </div>
+                    <div class="form-group full-span">
+                        <label class="form-label" for="portfolioUrl">Portfolio / GitHub URL</label>
+                        <input type="url" id="portfolioUrl" class="form-control" placeholder="https://github.com/username" />
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 2: Career Information -->
+            <section class="card" style="margin-bottom: 22px;">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        2. Career Information
+                        <span id="aiSummaryBadge" class="badge badge-ai hidden">AI Suggestion Loaded</span>
+                    </h2>
+                    <button type="button" id="generateAiSummaryBtn" class="btn btn-soft btn-sm">
+                        Generate AI Summary
+                    </button>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="targetRole">Target Job Role *</label>
+                    <input type="text" id="targetRole" class="form-control" required placeholder="e.g., Junior Software Engineer, Data Analyst" />
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="careerObjective">Career Objective</label>
+                    <textarea id="careerObjective" class="form-control" rows="2" placeholder="Your immediate career goal and what value you want to contribute..."></textarea>
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label" for="professionalSummary">Professional Summary</label>
+                    <textarea id="professionalSummary" class="form-control" rows="4" placeholder="Write your summary or click 'Generate AI Summary' above after entering your target role and details..."></textarea>
+                </div>
+            </section>
+
+            <!-- Section 3: Education -->
+            <section class="card" style="margin-bottom: 22px;">
+                <div class="card-header">
+                    <h2 class="card-title">3. Education</h2>
+                    <button type="button" id="addEducationBtn" class="btn btn-soft btn-sm">+ Add Education</button>
+                </div>
+                <div id="educationContainer"></div>
+            </section>
+
+            <!-- Section 4: Skills -->
+            <section class="card" style="margin-bottom: 22px;">
+                <div class="card-header">
+                    <h2 class="card-title">4. Skills</h2>
+                    <button type="button" id="addSkillBtn" class="btn btn-soft btn-sm">+ Add Skill</button>
+                </div>
+                <div style="margin-bottom: 14px;">
+                    <div style="font-size: 0.84rem; color: var(--text-muted); margin-bottom: 8px;">Quick-add from your saved profile skills:</div>
+                    <div id="savedSkillsQuickPick" class="skill-chip-grid"></div>
+                </div>
+                <div id="skillsContainer"></div>
+            </section>
+
+            <!-- Section 5: Projects -->
+            <section class="card" style="margin-bottom: 22px;">
+                <div class="card-header">
+                    <h2 class="card-title">5. Projects</h2>
+                    <button type="button" id="addProjectBtn" class="btn btn-soft btn-sm">+ Add Project</button>
+                </div>
+                <div id="projectsContainer"></div>
+            </section>
+
+            <!-- Section 6: Experience -->
+            <section class="card" style="margin-bottom: 26px;">
+                <div class="card-header">
+                    <h2 class="card-title">6. Experience &amp; Internships</h2>
+                    <button type="button" id="addExperienceBtn" class="btn btn-soft btn-sm">+ Add Experience</button>
+                </div>
+                <div id="experienceContainer"></div>
+            </section>
+
+            <!-- Action Buttons -->
+            <div class="card" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+                <span style="font-size: 0.9rem; color: var(--text-muted);">All sections are saved together atomically in MySQL.</span>
+                <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                    <button type="button" id="deleteResumeBuilderBtn" class="btn btn-danger btn-lg hidden">Delete Resume</button>
+                    <button type="submit" id="saveResumeBtn" class="btn btn-primary btn-lg">Save Resume</button>
+                    <button type="button" id="previewResumeBtn" class="btn btn-secondary btn-lg">Save &amp; Preview Resume</button>
+                </div>
+            </div>
+        </form>
+    </main>
+
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/resume.js"></script>
+</body>
+</html>

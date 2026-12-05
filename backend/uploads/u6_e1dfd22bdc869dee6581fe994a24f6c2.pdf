@@ -1,0 +1,71 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length 1857 >>
+stream
+BT
+/F1 10.5 Tf
+50 750 Td
+14 TL
+(Aarav Sharma) Tj
+T* (Bengaluru, India | +91 98765 43210 | aarav.sharma@example.com |) Tj
+T* (linkedin.com/in/aarav-sharma | github.com/aaravsharma) Tj
+T* () Tj
+T* (PROFESSIONAL SUMMARY) Tj
+T* (Computer Science undergraduate with hands-on experience building full-stack web) Tj
+T* (applications using Node.js, Express.js, MySQL, HTML5, CSS3, and Vanilla JavaScript.) Tj
+T* (Passionate about clean REST API design, relational database modeling, and responsive) Tj
+T* (user interfaces.) Tj
+T* () Tj
+T* (EDUCATION) Tj
+T* (B.Tech in Computer Science and Engineering ? National Institute of Technology \(2022 -) Tj
+T* (2026\) | CGPA: 8.74 / 10) Tj
+T* () Tj
+T* (TECHNICAL SKILLS) Tj
+T* (Frontend: HTML5, CSS3, Vanilla JavaScript \(ES6+\), Responsive Design) Tj
+T* (Backend: Node.js, Express.js, REST APIs, Session Authentication, Multer) Tj
+T* (Databases & Tools: MySQL, SQL Queries, Git, GitHub, Postman, VS Code) Tj
+T* () Tj
+T* (PROJECTS) Tj
+T* (Campus Event Management Portal \(HTML5, CSS3, JavaScript, Node.js, Express, MySQL\)) Tj
+T* (- Built a multi-role college event portal for scheduling events, managing student) Tj
+T* (registrations, and exporting attendance.) Tj
+T* (- Designed normalized MySQL tables with foreign key constraints and parameterized) Tj
+T* (queries.) Tj
+T* () Tj
+T* (Personal Expense Tracker \(Node.js, Express, MySQL, Vanilla JavaScript\)) Tj
+T* (- Implemented a budgeting dashboard with category filtering, monthly expense summaries,) Tj
+T* (and session-based login.) Tj
+T* () Tj
+T* (EXPERIENCE) Tj
+T* (Web Development Intern ? TechNova Solutions \(May 2025 - Jul 2025\)) Tj
+T* (- Assisted senior developers in writing SQL queries, validating form inputs, and) Tj
+T* (improving mobile layout responsiveness.) Tj
+T* (- Collaborated with a 4-member agile team using Git branches and pull requests.) Tj
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000002150 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+2220
+%%EOF

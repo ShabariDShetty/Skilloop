@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard — Skill Loop</title>
+    <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+    <header class="navbar">
+        <div class="container navbar-inner">
+            <a href="dashboard.html" class="brand">
+                <span class="brand-mark" aria-hidden="true">SL</span>
+                <span>SKILL LOOP</span>
+            </a>
+
+            <button class="nav-toggle" id="navToggle" type="button" aria-label="Toggle Navigation">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <line x1="3" y1="12" x2="21" y2="12"></line>
+                    <line x1="3" y1="18" x2="21" y2="18"></line>
+                </svg>
+            </button>
+
+            <ul class="nav-links" id="navLinks">
+                <li><a href="dashboard.html" class="active">Dashboard</a></li>
+                <li><a href="create-resume.html">Create Resume</a></li>
+                <li><a href="improve-resume.html">Resume Analyzer</a></li>
+                <li><a href="skills.html">Roadmap &amp; Jobs</a></li>
+                <li><a href="resume-preview.html">Preview</a></li>
+                <li><a href="profile.html">Profile</a></li>
+            </ul>
+
+            <div class="nav-actions">
+                <span id="navUserName" style="font-size: 0.88rem; font-weight: 600; color: var(--text-secondary);"></span>
+                <button type="button" id="logoutBtn" class="btn btn-secondary btn-sm">Logout</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container page-shell">
+        <div class="page-header">
+            <div>
+                <h1>Welcome back, <span id="welcomeUserName">...</span></h1>
+                <p class="page-subtitle">Manage your resumes, track verified skills, and review AI career recommendations.</p>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+                <a href="create-resume.html" class="btn btn-primary">+ Create New Resume</a>
+                <a href="improve-resume.html" class="btn btn-secondary">Improve Existing Resume</a>
+            </div>
+        </div>
+
+        <div id="dashboardAlert" class="hidden" role="alert"></div>
+
+        <!-- Metrics Row -->
+        <section class="grid grid-4" style="margin-bottom: 28px;">
+            <div class="card stat-card">
+                <div class="stat-icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                    </svg>
+                </div>
+                <div>
+                    <div class="stat-value" id="statTotalResumes">0</div>
+                    <div class="stat-label">Resumes Created</div>
+                </div>
+            </div>
+
+            <div class="card stat-card">
+                <div class="stat-icon" style="background: var(--success-soft); color: var(--success);">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+                    </svg>
+                </div>
+                <div>
+                    <div class="stat-value" id="statTotalSkills">0</div>
+                    <div class="stat-label">Saved Skills</div>
+                </div>
+            </div>
+
+            <div class="card stat-card">
+                <div class="stat-icon" style="background: var(--accent-soft); color: var(--accent);">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                    </svg>
+                </div>
+                <div>
+                    <div class="stat-value" id="statTotalRecommendations">0</div>
+                    <div class="stat-label">AI Recommendations</div>
+                </div>
+            </div>
+
+            <div class="card stat-card">
+                <div class="stat-icon" style="background: var(--warning-soft); color: var(--warning);">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="17 8 12 3 7 8"></polyline>
+                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                </div>
+                <div>
+                    <div class="stat-value" id="statTotalUploads">0</div>
+                    <div class="stat-label">Uploaded Drafts</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Resumes & Recommendations -->
+        <section style="margin-bottom: 28px;">
+            <div class="card-header">
+                <h2 style="font-size: 1.25rem;">Recent Resumes</h2>
+                <a href="create-resume.html" class="btn btn-soft btn-sm">+ New Resume</a>
+            </div>
+            <div id="recentResumesList" class="grid grid-2">
+                <div class="card"><p style="color: var(--text-muted);">Loading your resumes...</p></div>
+            </div>
+        </section>
+
+        <section class="grid grid-2" style="margin-bottom: 28px;">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Your Saved Skills</h2>
+                    <a href="skills.html" class="btn btn-soft btn-sm">Open Learning Tracker</a>
+                </div>
+                <div id="dashboardSkillsList">
+                    <p style="color: var(--text-muted);">Loading saved skills...</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Learning Roadmap &amp; Tools</h2>
+                    <a href="skills.html" class="btn btn-primary btn-sm">Open Visual Map</a>
+                </div>
+                <p style="font-size: 0.92rem; color: var(--text-secondary); margin-bottom: 16px;">
+                    Follow your step-by-step course roadmap (Coursera, Udemy, YouTube, edX), track weekly study milestones, or check how your resume matches your target job role.
+                </p>
+                <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+                    <a href="improve-resume.html" class="btn btn-secondary btn-sm">Analyze Resume PDF/DOCX</a>
+                    <a href="resume-preview.html" class="btn btn-soft btn-sm">Preview &amp; Download PDF</a>
+                    <a href="profile.html" class="btn btn-soft btn-sm">Edit Profile</a>
+                </div>
+            </div>
+        </section>
+
+        <section class="card" style="margin-bottom: 24px;">
+            <div class="card-header">
+                <h2 class="card-title">Job Opportunities for Your Skills</h2>
+                <a href="skills.html" class="btn btn-soft btn-sm">Explore Full Roadmap &amp; Jobs</a>
+            </div>
+            <div id="dashboardJobsList" class="grid grid-3">
+                <p style="color: var(--text-muted);">Matching your skills to job opportunities...</p>
+            </div>
+        </section>
+
+        <!-- Separate Collapsed Section for Past Activity -->
+        <section class="card">
+            <details>
+                <summary style="cursor: pointer; font-weight: 700; color: var(--text-secondary);">
+                    Past Role Checks &amp; Saved History (Click to expand)
+                </summary>
+                <div id="dashboardRecommendationsList" style="margin-top: 16px;">
+                    <p style="color: var(--text-muted);">Loading past history...</p>
+                </div>
+            </details>
+        </section>
+    </main>
+
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/dashboard.js"></script>
+</body>
+</html>

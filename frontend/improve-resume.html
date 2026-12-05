@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Analyze Resume &amp; Learning Roadmap — Skill Loop</title>
+    <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+    <header class="navbar">
+        <div class="container navbar-inner">
+            <a href="dashboard.html" class="brand">
+                <span class="brand-mark" aria-hidden="true">SL</span>
+                <span>SKILL LOOP</span>
+            </a>
+
+            <button class="nav-toggle" id="navToggle" type="button" aria-label="Toggle Navigation">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <line x1="3" y1="12" x2="21" y2="12"></line>
+                    <line x1="3" y1="18" x2="21" y2="18"></line>
+                </svg>
+            </button>
+
+            <ul class="nav-links" id="navLinks">
+                <li><a href="dashboard.html">Dashboard</a></li>
+                <li><a href="create-resume.html">Create Resume</a></li>
+                <li><a href="improve-resume.html" class="active">Resume Analyzer</a></li>
+                <li><a href="skills.html">Roadmap &amp; Jobs</a></li>
+                <li><a href="resume-preview.html">Preview</a></li>
+                <li><a href="profile.html">Profile</a></li>
+            </ul>
+
+            <div class="nav-actions">
+                <span id="navUserName" style="font-size: 0.88rem; font-weight: 600; color: var(--text-secondary);"></span>
+                <button type="button" id="logoutBtn" class="btn btn-secondary btn-sm">Logout</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container page-shell">
+        <div class="page-header">
+            <div>
+                <h1>Resume Skill Match &amp; Learning Roadmap</h1>
+                <p class="page-subtitle">Upload your PDF or DOCX resume to see your role match score, branching course roadmap, study plan, and matching jobs.</p>
+            </div>
+        </div>
+
+        <div id="improveAlert" class="hidden" role="alert"></div>
+
+        <section class="card" style="margin-bottom: 24px;">
+            <form id="improveResumeForm" novalidate>
+                <div class="form-group">
+                    <label class="form-label" for="improveTargetRole">Target Job Role *</label>
+                    <input type="text" id="improveTargetRole" class="form-control" placeholder="e.g., Full Stack Developer, Data Analyst, Backend Developer" required />
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Upload Resume (PDF or DOCX, Max 5 MB) *</label>
+                    <div id="resumeDropzone" class="dropzone" tabindex="0">
+                        <input type="file" id="resumeFileInput" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" class="hidden" />
+                        <p style="font-weight: 700; margin-bottom: 6px;">Click to browse or drag &amp; drop your resume here</p>
+                        <p style="font-size: 0.86rem; color: var(--text-muted);" id="selectedFileName">Supported formats: .pdf, .docx (up to 5 MB)</p>
+                    </div>
+                </div>
+
+                <button type="submit" id="analyzeUploadBtn" class="btn btn-primary btn-lg">Analyze Resume &amp; Build Roadmap</button>
+            </form>
+        </section>
+
+        <!-- Extracted Text Verification (Collapsible) -->
+        <section id="extractedTextBox" class="card hidden" style="margin-bottom: 24px;">
+            <details>
+                <summary style="cursor: pointer; font-weight: 700; color: var(--primary);">
+                    View Extracted Resume Text (Verified from Server)
+                </summary>
+                <pre id="extractedTextPreview" style="margin-top: 14px; white-space: pre-wrap; font-family: inherit; font-size: 0.86rem; color: var(--text-secondary); background: var(--bg-subtle); padding: 14px; border-radius: 10px; max-height: 240px; overflow-y: auto;"></pre>
+            </details>
+        </section>
+
+        <!-- Visual Match + Branching Learning Roadmap Tree -->
+        <section id="improveRoadmapSection" class="hidden"></section>
+
+        <!-- Study Plan & Learning Tracker -->
+        <section id="improveStudyPlanSection" class="card hidden" style="margin-bottom: 24px;"></section>
+
+        <!-- Job Opportunities Matched to Your Skills -->
+        <section id="improveJobsBox" class="card hidden" style="margin-bottom: 24px;"></section>
+    </main>
+
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/skills.js"></script>
+</body>
+</html>
