@@ -14,7 +14,7 @@
 
     const defaultBackendUrl = isLocalHost
         ? `${localProtocol}//${host}:5000`
-        : 'https://your-skill-loop-backend.onrender.com';
+        : 'https://skilloop-production.up.railway.app';
 
     const resolvedUrl = (window.SKILL_LOOP_BACKEND_URL || defaultBackendUrl).replace(/\/+$/, '');
 
