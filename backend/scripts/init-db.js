@@ -16,6 +16,8 @@ CREATE TABLE IF NOT EXISTS users (
     location VARCHAR(120) NULL DEFAULT NULL,
     linkedin_url VARCHAR(255) NULL DEFAULT NULL,
     portfolio_url VARCHAR(255) NULL DEFAULT NULL,
+    last_login_at TIMESTAMP NULL DEFAULT NULL,
+    login_count INT NOT NULL DEFAULT 0,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (user_id),
     UNIQUE KEY uq_users_email (email)
@@ -127,7 +129,130 @@ CREATE TABLE IF NOT EXISTS uploaded_resumes (
     KEY idx_uploaded_resumes_user_id (user_id),
     CONSTRAINT fk_uploaded_resumes_user FOREIGN KEY (user_id) REFERENCES users (user_id) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS user_sessions (
+    session_id VARCHAR(128) NOT NULL,
+    user_id INT NULL DEFAULT NULL,
+    expires BIGINT UNSIGNED NOT NULL,
+    data MEDIUMTEXT NULL,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (session_id),
+    KEY idx_user_sessions_expires (expires),
+    KEY idx_user_sessions_user_id (user_id),
+    CONSTRAINT fk_user_sessions_user FOREIGN KEY (user_id) REFERENCES users (user_id) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS login_history (
+    login_id INT NOT NULL AUTO_INCREMENT,
+    user_id INT NOT NULL,
+    email VARCHAR(150) NOT NULL,
+    event_type VARCHAR(20) NOT NULL DEFAULT 'LOGIN',
+    session_id VARCHAR(128) NULL DEFAULT NULL,
+    ip_address VARCHAR(64) NULL DEFAULT NULL,
+    user_agent VARCHAR(255) NULL DEFAULT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (login_id),
+    KEY idx_login_history_user_id (user_id),
+    KEY idx_login_history_created_at (created_at),
+    CONSTRAINT fk_login_history_user FOREIGN KEY (user_id) REFERENCES users (user_id) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS study_plan_progress (
+    progress_id INT NOT NULL AUTO_INCREMENT,
+    user_id INT NOT NULL,
+    week_key VARCHAR(40) NOT NULL,
+    completed TINYINT(1) NOT NULL DEFAULT 0,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (progress_id),
+    UNIQUE KEY uq_study_plan_user_week (user_id, week_key),
+    CONSTRAINT fk_study_plan_user FOREIGN KEY (user_id) REFERENCES users (user_id) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 `;
+
+/**
+ * Idempotently ensure auth session, login history, study plan tables, and
+ * users tracking columns exist on an already-initialized database.
+ */
+async function ensureTrackingSchema(conn) {
+    await conn.query('DROP TRIGGER IF EXISTS trg_users_after_insert');
+    await conn.query('DROP PROCEDURE IF EXISTS sp_seed_user_starter_data');
+
+    const [colRows] = await conn.execute(
+        `SELECT COLUMN_NAME
+         FROM INFORMATION_SCHEMA.COLUMNS
+         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'users' AND COLUMN_NAME IN ('last_login_at', 'login_count')`
+    );
+    const existingCols = new Set(colRows.map((r) => r.COLUMN_NAME));
+    if (!existingCols.has('last_login_at')) {
+        await conn.query('ALTER TABLE users ADD COLUMN last_login_at TIMESTAMP NULL DEFAULT NULL AFTER portfolio_url');
+    }
+    if (!existingCols.has('login_count')) {
+        await conn.query('ALTER TABLE users ADD COLUMN login_count INT NOT NULL DEFAULT 0 AFTER last_login_at');
+    }
+
+    await conn.query(`
+        CREATE TABLE IF NOT EXISTS user_sessions (
+            session_id VARCHAR(128) NOT NULL,
+            user_id INT NULL DEFAULT NULL,
+            expires BIGINT UNSIGNED NOT NULL,
+            data MEDIUMTEXT NULL,
+            updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            PRIMARY KEY (session_id),
+            KEY idx_user_sessions_expires (expires),
+            KEY idx_user_sessions_user_id (user_id),
+            CONSTRAINT fk_user_sessions_user FOREIGN KEY (user_id) REFERENCES users (user_id) ON DELETE CASCADE ON UPDATE CASCADE
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    `);
+
+    await conn.query(`
+        CREATE TABLE IF NOT EXISTS login_history (
+            login_id INT NOT NULL AUTO_INCREMENT,
+            user_id INT NOT NULL,
+            email VARCHAR(150) NOT NULL,
+            event_type VARCHAR(20) NOT NULL DEFAULT 'LOGIN',
+            session_id VARCHAR(128) NULL DEFAULT NULL,
+            ip_address VARCHAR(64) NULL DEFAULT NULL,
+            user_agent VARCHAR(255) NULL DEFAULT NULL,
+            created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (login_id),
+            KEY idx_login_history_user_id (user_id),
+            KEY idx_login_history_created_at (created_at),
+            CONSTRAINT fk_login_history_user FOREIGN KEY (user_id) REFERENCES users (user_id) ON DELETE CASCADE ON UPDATE CASCADE
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    `);
+
+    await conn.query(`
+        CREATE TABLE IF NOT EXISTS study_plan_progress (
+            progress_id INT NOT NULL AUTO_INCREMENT,
+            user_id INT NOT NULL,
+            week_key VARCHAR(40) NOT NULL,
+            completed TINYINT(1) NOT NULL DEFAULT 0,
+            updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            PRIMARY KEY (progress_id),
+            UNIQUE KEY uq_study_plan_user_week (user_id, week_key),
+            CONSTRAINT fk_study_plan_user FOREIGN KEY (user_id) REFERENCES users (user_id) ON DELETE CASCADE ON UPDATE CASCADE
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    `);
+
+    await conn.query(`
+        CREATE OR REPLACE VIEW v_user_login_overview AS
+        SELECT
+            u.user_id,
+            u.full_name,
+            u.email,
+            u.phone,
+            u.location,
+            u.login_count,
+            u.last_login_at,
+            u.created_at,
+            (SELECT COUNT(*) FROM resumes r WHERE r.user_id = u.user_id) AS total_resumes,
+            (SELECT COUNT(*) FROM skills s WHERE s.user_id = u.user_id) AS total_skills,
+            (SELECT COUNT(*) FROM ai_recommendations a WHERE a.user_id = u.user_id) AS total_recommendations,
+            (SELECT COUNT(*) FROM uploaded_resumes up WHERE up.user_id = u.user_id) AS total_uploads,
+            (SELECT COUNT(*) FROM user_sessions us WHERE us.user_id = u.user_id AND us.expires > UNIX_TIMESTAMP() * 1000) AS active_sessions
+        FROM users u
+    `);
+}
 
 async function initDatabase() {
     const candidatePaths = [
@@ -136,6 +261,7 @@ async function initDatabase() {
     ];
     const existingSqlPath = candidatePaths.find((p) => fs.existsSync(p));
     let sql = existingSqlPath ? fs.readFileSync(existingSqlPath, 'utf8') : FALLBACK_SCHEMA_SQL;
+    sql = sql.replace(/CREATE OR REPLACE VIEW v_user_login_overview[\s\S]*?FROM users u\s*;/i, '');
 
     const cfg = buildPoolConfig();
     const targetDb = cfg.database || 'skill_loop_db';
@@ -162,6 +288,10 @@ async function initDatabase() {
 
     try {
         await conn.query(sql);
+        if (!isUsingDatabaseUrl) {
+            await conn.query(`USE \`${targetDb.replace(/`/g, '')}\``);
+        }
+        await ensureTrackingSchema(conn);
         const [tables] = await conn.query(`SHOW TABLES FROM \`${targetDb.replace(/`/g, '')}\``);
         const tableNames = tables.map((row) => Object.values(row)[0]);
         console.log(`Database "${targetDb}" initialized successfully. Tables:`, tableNames);
@@ -171,11 +301,14 @@ async function initDatabase() {
     }
 }
 
+module.exports = {
+    initDatabase,
+    ensureTrackingSchema,
+};
+
 if (require.main === module) {
     initDatabase().catch((err) => {
         console.error('Failed to initialize database:', err.code || err.message);
         process.exit(1);
     });
 }
-
-module.exports = { initDatabase };
