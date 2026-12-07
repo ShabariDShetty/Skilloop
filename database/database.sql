@@ -22,6 +22,8 @@ CREATE TABLE IF NOT EXISTS users (
     location VARCHAR(120) NULL DEFAULT NULL,
     linkedin_url VARCHAR(255) NULL DEFAULT NULL,
     portfolio_url VARCHAR(255) NULL DEFAULT NULL,
+    last_login_at TIMESTAMP NULL DEFAULT NULL,
+    login_count INT NOT NULL DEFAULT 0,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (user_id),
     UNIQUE KEY uq_users_email (email)
@@ -185,66 +187,78 @@ CREATE TABLE IF NOT EXISTS uploaded_resumes (
         ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ============================================================================
--- SAMPLE SEED DATA (For Relational Schema Demonstration)
--- Note: Create your own account via frontend/signup.html so PHP password_hash()
--- generates a valid password hash for login.
--- ============================================================================
+-- ----------------------------------------------------------------------------
+-- TABLE 10: user_sessions (Persistent MySQL session storage)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS user_sessions (
+    session_id VARCHAR(128) NOT NULL,
+    user_id INT NULL DEFAULT NULL,
+    expires BIGINT UNSIGNED NOT NULL,
+    data MEDIUMTEXT NULL,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (session_id),
+    KEY idx_user_sessions_expires (expires),
+    KEY idx_user_sessions_user_id (user_id),
+    CONSTRAINT fk_user_sessions_user
+        FOREIGN KEY (user_id) REFERENCES users (user_id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-INSERT INTO users (user_id, full_name, email, password, phone, location, linkedin_url, portfolio_url)
-VALUES
-(1, 'Aarav Sharma', 'demo@skillloop.edu', '$2y$10$samplePlaceholderHashOnlyUseSignupPageToRegister000000', '+91 98765 43210', 'Bengaluru, India', 'https://linkedin.com/in/aarav-sharma', 'https://aaravsharma.dev')
-ON DUPLICATE KEY UPDATE full_name = VALUES(full_name);
+-- ----------------------------------------------------------------------------
+-- TABLE 11: login_history (Audit log of SIGNUP, LOGIN, LOGOUT events in SQL)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS login_history (
+    login_id INT NOT NULL AUTO_INCREMENT,
+    user_id INT NOT NULL,
+    email VARCHAR(150) NOT NULL,
+    event_type VARCHAR(20) NOT NULL DEFAULT 'LOGIN',
+    session_id VARCHAR(128) NULL DEFAULT NULL,
+    ip_address VARCHAR(64) NULL DEFAULT NULL,
+    user_agent VARCHAR(255) NULL DEFAULT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (login_id),
+    KEY idx_login_history_user_id (user_id),
+    KEY idx_login_history_created_at (created_at),
+    CONSTRAINT fk_login_history_user
+        FOREIGN KEY (user_id) REFERENCES users (user_id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-INSERT INTO resumes (resume_id, user_id, resume_title, full_name, email, phone, location, linkedin_url, portfolio_url, target_role, career_objective, professional_summary)
-VALUES
-(1, 1, 'Full Stack Web Developer Resume', 'Aarav Sharma', 'demo@skillloop.edu', '+91 98765 43210', 'Bengaluru, India', 'https://linkedin.com/in/aarav-sharma', 'https://aaravsharma.dev', 'Junior Full Stack Developer',
- 'Seeking an entry-level Full Stack Developer role to build scalable, accessible web applications using PHP, MySQL, and modern JavaScript.',
- 'Computer Science undergraduate with hands-on experience designing relational MySQL databases, building secure REST APIs in PHP, and crafting responsive user interfaces in HTML5, CSS3, and Vanilla JavaScript.')
-ON DUPLICATE KEY UPDATE resume_title = VALUES(resume_title);
+-- ----------------------------------------------------------------------------
+-- TABLE 12: study_plan_progress (Replaces browser localStorage with MySQL)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS study_plan_progress (
+    progress_id INT NOT NULL AUTO_INCREMENT,
+    user_id INT NOT NULL,
+    week_key VARCHAR(40) NOT NULL,
+    completed TINYINT(1) NOT NULL DEFAULT 0,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (progress_id),
+    UNIQUE KEY uq_study_plan_user_week (user_id, week_key),
+    CONSTRAINT fk_study_plan_user
+        FOREIGN KEY (user_id) REFERENCES users (user_id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-INSERT INTO education (education_id, resume_id, institution, degree, field_of_study, start_year, graduation_year, grade)
-VALUES
-(1, 1, 'National Institute of Technology', 'B.Tech', 'Computer Science and Engineering', 2022, 2026, '8.74 CGPA')
-ON DUPLICATE KEY UPDATE institution = VALUES(institution);
-
-INSERT INTO skills (skill_id, user_id, skill_name, category, proficiency)
-VALUES
-(1, 1, 'HTML5 & CSS3', 'Frontend', 'Advanced'),
-(2, 1, 'JavaScript (ES6+)', 'Frontend', 'Intermediate'),
-(3, 1, 'PHP & PDO', 'Backend', 'Intermediate'),
-(4, 1, 'MySQL', 'Database', 'Intermediate'),
-(5, 1, 'Git & GitHub', 'Tools', 'Intermediate')
-ON DUPLICATE KEY UPDATE proficiency = VALUES(proficiency);
-
-INSERT INTO resume_skills (id, resume_id, skill_id)
-VALUES
-(1, 1, 1),
-(2, 1, 2),
-(3, 1, 3),
-(4, 1, 4),
-(5, 1, 5)
-ON DUPLICATE KEY UPDATE skill_id = VALUES(skill_id);
-
-INSERT INTO projects (project_id, resume_id, project_title, description, technologies)
-VALUES
-(1, 1, 'Campus Event Management Portal',
- 'Designed and implemented a multi-role web portal for college clubs to schedule events, manage student registrations, and export attendance sheets.',
- 'HTML5, CSS3, JavaScript, PHP, MySQL'),
-(2, 1, 'Personal Expense Tracker',
- 'Built a responsive budgeting dashboard with category filtering, monthly summaries, and secure session-based user authentication.',
- 'PHP PDO, MySQL, Vanilla JavaScript, Charting')
-ON DUPLICATE KEY UPDATE project_title = VALUES(project_title);
-
-INSERT INTO experience (experience_id, resume_id, company_name, job_title, duration, description)
-VALUES
-(1, 1, 'TechNova Solutions', 'Web Development Intern', 'May 2025 - Jul 2025',
- 'Collaborated with senior engineers to optimize MySQL queries, build form validation modules, and improve responsive layouts across mobile viewports.')
-ON DUPLICATE KEY UPDATE company_name = VALUES(company_name);
-
-INSERT INTO ai_recommendations (recommendation_id, user_id, target_role, recommended_skills, improvement_suggestions)
-VALUES
-(1, 1, 'Junior Full Stack Developer',
- '["REST API Security", "Docker Basics", "Automated Testing (PHPUnit)", "SQL Query Optimization"]',
- 'Quantify performance improvements in your internship bullet points and add a brief architectural note to each project description.')
-ON DUPLICATE KEY UPDATE target_role = VALUES(target_role);
+-- ----------------------------------------------------------------------------
+-- VIEW: v_user_login_overview (Inspect all user details & logins in one query)
+-- ----------------------------------------------------------------------------
+CREATE OR REPLACE VIEW v_user_login_overview AS
+SELECT
+    u.user_id,
+    u.full_name,
+    u.email,
+    u.phone,
+    u.location,
+    u.login_count,
+    u.last_login_at,
+    u.created_at,
+    (SELECT COUNT(*) FROM resumes r WHERE r.user_id = u.user_id) AS total_resumes,
+    (SELECT COUNT(*) FROM skills s WHERE s.user_id = u.user_id) AS total_skills,
+    (SELECT COUNT(*) FROM ai_recommendations a WHERE a.user_id = u.user_id) AS total_recommendations,
+    (SELECT COUNT(*) FROM uploaded_resumes up WHERE up.user_id = u.user_id) AS total_uploads,
+    (SELECT COUNT(*) FROM user_sessions us WHERE us.user_id = u.user_id AND us.expires > UNIX_TIMESTAMP() * 1000) AS active_sessions
+FROM users u;
