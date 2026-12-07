@@ -8,8 +8,9 @@ const cors = require('cors');
 const helmet = require('helmet');
 const session = require('express-session');
 
-const { testDbConnection } = require('./config/db');
-const { initDatabase } = require('./scripts/init-db');
+const { pool, testDbConnection } = require('./config/db');
+const MySQLSessionStore = require('./config/sessionStore');
+const { initDatabase, ensureTrackingSchema } = require('./scripts/init-db');
 const { notFoundHandler, errorHandler } = require('./middleware/errorMiddleware');
 
 const authRoutes = require('./routes/authRoutes');
@@ -49,7 +50,7 @@ function buildAllowedOrigins() {
 
     const configured = String(process.env.FRONTEND_URL || '')
         .split(',')
-        .map((s) => s.trim().replace(/\/+$/, ''))
+        .map((s) => s.trim().replace(//+$/, ''))
         .filter(Boolean);
 
     return new Set([...defaults, ...configured]);
@@ -62,7 +63,7 @@ app.use(
         origin: (origin, callback) => {
             // Allow non-browser tools (curl/Postman) with no Origin header
             if (!origin) return callback(null, true);
-            const cleanOrigin = origin.replace(/\/+$/, '');
+            const cleanOrigin = origin.replace(//+$/, '');
             if (allowedOrigins.has(cleanOrigin)) {
                 return callback(null, true);
             }
@@ -88,10 +89,13 @@ if (isProduction && sessionSecret === 'skill-loop-dev-session-secret-change-me')
     console.warn('WARNING: Set a strong SESSION_SECRET environment variable in production!');
 }
 
+const sessionStore = new MySQLSessionStore(pool);
+
 app.use(
     session({
         name: 'SKILLLOOP_SESSID',
         secret: sessionSecret,
+        store: sessionStore,
         resave: false,
         saveUninitialized: false,
         cookie: {
@@ -150,6 +154,7 @@ if (require.main === module) {
             console.log(`Skill Loop Express API listening on port ${PORT}`);
             try {
                 await testDbConnection();
+                await ensureTrackingSchema(pool);
                 console.log('MySQL database connection verified (skill_loop_db).');
             } catch (err) {
                 console.error('MySQL connection check failed at startup:', err.message);
