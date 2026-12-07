@@ -26,6 +26,8 @@ router.post('/ai/claude', aiLimiter, requireCsrf, claudeController.handleClaudeA
 router.get('/youtube/videos', aiLimiter, youtubeController.searchTutorials);
 router.get('/courses', youtubeController.getSkillCourses);
 router.get('/roadmap', youtubeController.getLearningRoadmap);
+router.get('/roadmap/progress', youtubeController.getStudyPlanProgress);
+router.post('/roadmap/progress', requireCsrf, youtubeController.saveStudyPlanProgress);
 router.get('/jobs', youtubeController.getJobOpportunities);
 
 module.exports = router;
