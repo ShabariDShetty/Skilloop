@@ -50,7 +50,7 @@ function buildAllowedOrigins() {
 
     const configured = String(process.env.FRONTEND_URL || '')
         .split(',')
-        .map((s) => s.trim().replace(//+$/, ''))
+        .map((s) => s.trim().replace(/\/+$/, ''))
         .filter(Boolean);
 
     return new Set([...defaults, ...configured]);
@@ -63,7 +63,7 @@ app.use(
         origin: (origin, callback) => {
             // Allow non-browser tools (curl/Postman) with no Origin header
             if (!origin) return callback(null, true);
-            const cleanOrigin = origin.replace(//+$/, '');
+            const cleanOrigin = origin.replace(/\/+$/, '');
             if (allowedOrigins.has(cleanOrigin)) {
                 return callback(null, true);
             }
