@@ -11,5 +11,6 @@ router.use(requireAuth);
 
 router.get('/', uploadController.listUploads);
 router.post('/', requireCsrf, uploadResumeMiddleware, uploadController.uploadAndExtractResume);
+router.delete('/:id', requireCsrf, uploadController.deleteUpload);
 
 module.exports = router;
