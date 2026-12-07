@@ -9,6 +9,7 @@ const helmet = require('helmet');
 const session = require('express-session');
 
 const { testDbConnection } = require('./config/db');
+const { initDatabase } = require('./scripts/init-db');
 const { notFoundHandler, errorHandler } = require('./middleware/errorMiddleware');
 
 const authRoutes = require('./routes/authRoutes');
@@ -63,6 +64,9 @@ app.use(
             if (!origin) return callback(null, true);
             const cleanOrigin = origin.replace(/\/+$/, '');
             if (allowedOrigins.has(cleanOrigin)) {
+                return callback(null, true);
+            }
+            if (!isProduction && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(cleanOrigin)) {
                 return callback(null, true);
             }
             const err = new Error(`CORS blocked for origin: ${origin}`);
@@ -133,15 +137,25 @@ app.use('/api', notFoundHandler);
 app.use(errorHandler);
 
 if (require.main === module) {
-    app.listen(PORT, async () => {
-        console.log(`Skill Loop Express API listening on port ${PORT}`);
-        try {
-            await testDbConnection();
-            console.log('MySQL database connection verified (skill_loop_db).');
-        } catch (err) {
-            console.error('MySQL connection check failed at startup:', err.message);
+    (async () => {
+        if (String(process.env.AUTO_INIT_DB || '').toLowerCase() === 'true') {
+            try {
+                await initDatabase();
+            } catch (err) {
+                console.error('Auto DB init failed:', err.message);
+            }
         }
-    });
+
+        app.listen(PORT, async () => {
+            console.log(`Skill Loop Express API listening on port ${PORT}`);
+            try {
+                await testDbConnection();
+                console.log('MySQL database connection verified (skill_loop_db).');
+            } catch (err) {
+                console.error('MySQL connection check failed at startup:', err.message);
+            }
+        });
+    })();
 }
 
 module.exports = app;
