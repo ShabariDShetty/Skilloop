@@ -1,6 +1,12 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "cleanUrls": false,
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "https://skilloop-production.up.railway.app/api/$1"
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",
