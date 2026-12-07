@@ -23,6 +23,21 @@ function getSessionStatus(req, res) {
     });
 }
 
+function getRequestMeta(req) {
+    const ip = cleanText(req.ip || req.headers['x-forwarded-for'] || '', 64);
+    const userAgent = cleanText(req.headers['user-agent'] || '', 255);
+    return { ip: ip || null, userAgent: userAgent || null };
+}
+
+async function recordAuthEvent(executor, { userId, email, eventType, sessionId, req }) {
+    const { ip, userAgent } = getRequestMeta(req);
+    await executor.execute(
+        `INSERT INTO login_history (user_id, email, event_type, session_id, ip_address, user_agent)
+         VALUES (?, ?, ?, ?, ?, ?)`,
+        [userId, email, eventType, sessionId || null, ip, userAgent]
+    );
+}
+
 async function signup(req, res, next) {
     const conn = await pool.getConnection();
     let inTransaction = false;
@@ -61,7 +76,7 @@ async function signup(req, res, next) {
 
         const passwordHash = await bcrypt.hash(password, 10);
         const [result] = await conn.execute(
-            'INSERT INTO users (full_name, email, password) VALUES (?, ?, ?)',
+            'INSERT INTO users (full_name, email, password, last_login_at, login_count) VALUES (?, ?, ?, NOW(), 1)',
             [fullName, email, passwordHash]
         );
 
@@ -84,6 +99,14 @@ async function signup(req, res, next) {
         await new Promise((resolve, reject) => {
             req.session.save((err) => (err ? reject(err) : resolve()));
         });
+
+        await recordAuthEvent(pool, {
+            userId: user.user_id,
+            email,
+            eventType: 'SIGNUP',
+            sessionId: req.sessionID,
+            req,
+        }).catch(() => {});
 
         return sendSuccess(
             res,
@@ -154,6 +177,18 @@ async function login(req, res, next) {
             req.session.save((err) => (err ? reject(err) : resolve()));
         });
 
+        await pool.execute(
+            'UPDATE users SET last_login_at = NOW(), login_count = COALESCE(login_count, 0) + 1 WHERE user_id = ?',
+            [user.user_id]
+        );
+        await recordAuthEvent(pool, {
+            userId: user.user_id,
+            email: user.email,
+            eventType: 'LOGIN',
+            sessionId: req.sessionID,
+            req,
+        }).catch(() => {});
+
         return sendSuccess(res, {
             message: 'Login successful.',
             user,
@@ -164,7 +199,18 @@ async function login(req, res, next) {
     }
 }
 
-function logout(req, res, next) {
+async function logout(req, res, next) {
+    const activeUser = req.session && req.session.user;
+    const sid = req.sessionID;
+    if (activeUser && activeUser.user_id) {
+        await recordAuthEvent(pool, {
+            userId: activeUser.user_id,
+            email: activeUser.email || '',
+            eventType: 'LOGOUT',
+            sessionId: sid,
+            req,
+        }).catch(() => {});
+    }
     req.session.destroy((err) => {
         if (err) return next(err);
         res.clearCookie('SKILLLOOP_SESSID');
