@@ -37,6 +37,19 @@ async function uploadAndExtractResume(req, res, next) {
     ) || 'resume';
 
     try {
+        const [existing] = await pool.execute(
+            'SELECT upload_id FROM uploaded_resumes WHERE user_id = ? LIMIT 1',
+            [req.user.user_id]
+        );
+        if (existing.length) {
+            await fs.unlink(filePath).catch(() => {});
+            return sendError(
+                res,
+                'Only one uploaded resume is allowed per account. Delete your existing uploaded resume first to upload a new one.',
+                409
+            );
+        }
+
         const extractedText = await extractTextFromUploadedFile(filePath, ext);
 
         const [result] = await pool.execute(
@@ -61,6 +74,41 @@ async function uploadAndExtractResume(req, res, next) {
         );
     } catch (err) {
         await fs.unlink(filePath).catch(() => {});
+        if (err && err.code === 'ER_DUP_ENTRY') {
+            return sendError(
+                res,
+                'Only one uploaded resume is allowed per account. Delete your existing uploaded resume first to upload a new one.',
+                409
+            );
+        }
+        return next(err);
+    }
+}
+
+async function deleteUpload(req, res, next) {
+    try {
+        const userId = req.user.user_id;
+        const uploadId = Number(req.params.id || 0);
+        if (!Number.isInteger(uploadId) || uploadId <= 0) {
+            return sendError(res, 'Invalid upload ID.', 400);
+        }
+
+        const [rows] = await pool.execute(
+            'SELECT upload_id, stored_filename FROM uploaded_resumes WHERE upload_id = ? AND user_id = ? LIMIT 1',
+            [uploadId, userId]
+        );
+        if (!rows.length) {
+            return sendError(res, 'Uploaded resume not found or access denied.', 404);
+        }
+
+        await pool.execute('DELETE FROM uploaded_resumes WHERE upload_id = ? AND user_id = ?', [uploadId, userId]);
+        if (rows[0].stored_filename) {
+            const diskPath = path.join(__dirname, '..', 'uploads', path.basename(rows[0].stored_filename));
+            await fs.unlink(diskPath).catch(() => {});
+        }
+
+        return sendSuccess(res, { message: 'Uploaded resume removed successfully.' });
+    } catch (err) {
         return next(err);
     }
 }
@@ -68,4 +116,5 @@ async function uploadAndExtractResume(req, res, next) {
 module.exports = {
     listUploads,
     uploadAndExtractResume,
+    deleteUpload,
 };
