@@ -48,7 +48,7 @@ CREATE TABLE IF NOT EXISTS resumes (
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (resume_id),
-    KEY idx_resumes_user_id (user_id),
+    UNIQUE KEY uq_resumes_user_id (user_id),
     KEY idx_resumes_updated_at (updated_at),
     CONSTRAINT fk_resumes_user
         FOREIGN KEY (user_id) REFERENCES users (user_id)
@@ -180,7 +180,7 @@ CREATE TABLE IF NOT EXISTS uploaded_resumes (
     extracted_text LONGTEXT NOT NULL,
     uploaded_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (upload_id),
-    KEY idx_uploaded_resumes_user_id (user_id),
+    UNIQUE KEY uq_uploaded_resumes_user_id (user_id),
     CONSTRAINT fk_uploaded_resumes_user
         FOREIGN KEY (user_id) REFERENCES users (user_id)
         ON DELETE CASCADE
