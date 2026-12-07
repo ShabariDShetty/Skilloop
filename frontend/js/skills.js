@@ -586,8 +586,74 @@
 
         const fileInput = document.getElementById('resumeFileInput');
         const dropzone = document.getElementById('resumeDropzone');
+        const dropzoneGroup = dropzone ? dropzone.closest('.form-group') : null;
         const fileLabel = document.getElementById('selectedFileName');
         const submitBtn = document.getElementById('analyzeUploadBtn');
+
+        let existingUpload = null;
+        const existingBox = document.createElement('div');
+        existingBox.id = 'existingUploadNotice';
+        existingBox.className = 'repeater-item hidden';
+        existingBox.style.marginBottom = '18px';
+        if (dropzoneGroup && dropzoneGroup.parentNode) {
+            dropzoneGroup.parentNode.insertBefore(existingBox, dropzoneGroup);
+        }
+
+        function renderExistingUploadState() {
+            if (existingUpload) {
+                existingBox.classList.remove('hidden');
+                existingBox.innerHTML = `
+                    <div class="repeater-header" style="margin-bottom: 6px;">
+                        <div>
+                            <span class="repeater-title">Saved Uploaded Resume (1 per account)</span>
+                            <div style="font-size: 0.92rem; font-weight: 700; margin-top: 4px;">${escapeHtml(existingUpload.original_filename)}</div>
+                            <div style="font-size: 0.8rem; color: var(--text-muted);">
+                                Already saved in MySQL. Enter a target job role above to re-analyze this resume, or remove it to upload a different file.
+                            </div>
+                        </div>
+                        <button type="button" id="removeExistingUploadBtn" class="btn btn-danger btn-sm">Remove Uploaded Resume</button>
+                    </div>
+                `;
+                if (dropzoneGroup) dropzoneGroup.classList.add('hidden');
+                if (submitBtn) submitBtn.textContent = 'Analyze Saved Resume & Build Roadmap';
+
+                const rmBtn = document.getElementById('removeExistingUploadBtn');
+                if (rmBtn) {
+                    rmBtn.addEventListener('click', async () => {
+                        setButtonLoading(rmBtn, true, 'Removing...');
+                        try {
+                            await apiRequest(`uploads/${Number(existingUpload.upload_id)}`, {
+                                method: 'DELETE',
+                                body: {},
+                            });
+                            existingUpload = null;
+                            fileInput.value = '';
+                            fileLabel.textContent = 'Supported formats: .pdf, .docx (up to 5 MB)';
+                            renderExistingUploadState();
+                            showAlert('improveAlert', 'Uploaded resume removed. You can now upload one new resume.', 'info');
+                        } catch (err) {
+                            showAlert('improveAlert', err.message || 'Failed to remove uploaded resume.');
+                            setButtonLoading(rmBtn, false);
+                        }
+                    });
+                }
+            } else {
+                existingBox.classList.add('hidden');
+                existingBox.innerHTML = '';
+                if (dropzoneGroup) dropzoneGroup.classList.remove('hidden');
+                if (submitBtn) submitBtn.textContent = 'Analyze Resume & Build Roadmap';
+            }
+        }
+
+        try {
+            const upList = await apiRequest('uploads', { method: 'GET' });
+            if (Array.isArray(upList.uploads) && upList.uploads.length > 0) {
+                existingUpload = upList.uploads[0];
+            }
+        } catch (err) {
+            // Non-blocking
+        }
+        renderExistingUploadState();
 
         function validateSelectedFile(file) {
             if (!file) return false;
@@ -633,7 +699,7 @@
             const file = fileInput.files && fileInput.files[0];
             const targetRole = document.getElementById('improveTargetRole').value.trim();
 
-            if (!validateSelectedFile(file)) {
+            if (!existingUpload && !validateSelectedFile(file)) {
                 if (!file) showAlert('improveAlert', 'Please choose a PDF or DOCX resume file to upload.');
                 return;
             }
@@ -644,12 +710,18 @@
 
             setButtonLoading(submitBtn, true, 'Analyzing Resume...');
             try {
-                // Step 1: Upload and extract PDF/DOCX text
-                const formData = new FormData();
-                formData.append('resume', file);
-                const uploadRes = await apiRequest('uploads', { method: 'POST', body: formData });
+                let activeUpload = existingUpload;
+                if (!activeUpload) {
+                    // Step 1: Upload and extract PDF/DOCX text (1 per account)
+                    const formData = new FormData();
+                    formData.append('resume', file);
+                    const uploadRes = await apiRequest('uploads', { method: 'POST', body: formData });
+                    activeUpload = uploadRes.upload;
+                    existingUpload = activeUpload;
+                    renderExistingUploadState();
+                }
 
-                const extractedText = uploadRes.upload ? (uploadRes.upload.extracted_text || '') : '';
+                const extractedText = activeUpload ? (activeUpload.extracted_text || activeUpload.extracted_preview || '') : '';
                 const extractedBox = document.getElementById('extractedTextBox');
                 const extractedPre = document.getElementById('extractedTextPreview');
                 if (extractedBox && extractedPre && extractedText) {
@@ -662,7 +734,7 @@
                     method: 'POST',
                     body: {
                         action: 'analyze_resume',
-                        upload_id: uploadRes.upload.upload_id,
+                        upload_id: activeUpload.upload_id,
                         target_role: targetRole,
                     },
                 });
