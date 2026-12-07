@@ -1,9 +1,9 @@
 /**
  * Skill Loop - Frontend Runtime Configuration
  *
- * Centralizes BACKEND_URL so no localhost URLs are scattered across pages.
- * For production (Vercel / Netlify), update the production URL below or inject
- * window.SKILL_LOOP_BACKEND_URL before loading this script.
+ * Centralizes BACKEND_URL so localhost uses port 5000 while Vercel production
+ * uses the same-origin /api proxy defined in vercel.json (keeping session
+ * cookies first-party across all browsers and privacy modes).
  */
 (function () {
     'use strict';
@@ -14,7 +14,7 @@
 
     const defaultBackendUrl = isLocalHost
         ? `${localProtocol}//${host}:5000`
-        : 'https://skilloop-production.up.railway.app';
+        : '';
 
     const resolvedUrl = (window.SKILL_LOOP_BACKEND_URL || defaultBackendUrl).replace(/\/+$/, '');
 
