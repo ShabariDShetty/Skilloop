@@ -216,17 +216,17 @@
         });
     }
 
-    // Render 4-Week Study Plan with interactive persisted checkboxes
-    function renderStudyPlan(planItems, listId, badgeId, barId) {
+    // Render 4-Week Study Plan with checkboxes persisted in MySQL
+    async function renderStudyPlan(planItems, listId, badgeId, barId) {
         const listEl = document.getElementById(listId);
         const badgeEl = document.getElementById(badgeId);
         const barEl = document.getElementById(barId);
         if (!listEl) return;
 
-        const storageKey = `skillloop_plan_user_${activeUserId}`;
         let completedMap = {};
         try {
-            completedMap = JSON.parse(localStorage.getItem(storageKey) || '{}');
+            const progRes = await apiRequest('roadmap/progress', { method: 'GET' });
+            completedMap = progRes.progress || {};
         } catch (e) {
             completedMap = {};
         }
@@ -265,12 +265,20 @@
 
         const boxes = listEl.querySelectorAll('.js-plan-check');
         for (let i = 0; i < boxes.length; i++) {
-            boxes[i].addEventListener('change', function () {
+            boxes[i].addEventListener('change', async function () {
                 const week = this.dataset.week;
-                completedMap[week] = this.checked;
-                localStorage.setItem(storageKey, JSON.stringify(completedMap));
-                this.closest('.plan-item').classList.toggle('completed', this.checked);
+                const checked = this.checked;
+                completedMap[week] = checked;
+                this.closest('.plan-item').classList.toggle('completed', checked);
                 updateProgressBar();
+                try {
+                    await apiRequest('roadmap/progress', {
+                        method: 'POST',
+                        body: { week_key: week, completed: checked },
+                    });
+                } catch (e) {
+                    // Keep UI responsive; server error surfaces on alert if present
+                }
             });
         }
     }
@@ -298,7 +306,7 @@
             const planCard = document.getElementById('studyPlanCard');
             if (planCard) planCard.classList.remove('hidden');
 
-            renderStudyPlan(
+            await renderStudyPlan(
                 roadmap.study_plan || [],
                 'studyPlanList',
                 'studyPlanProgressBadge',
@@ -697,7 +705,7 @@
                         </div>
                         <div id="improvePlanList" class="grid" style="gap: 10px;"></div>
                     `;
-                    renderStudyPlan(roadmap.study_plan || [], 'improvePlanList', 'improvePlanBadge', 'improvePlanBar');
+                    await renderStudyPlan(roadmap.study_plan || [], 'improvePlanList', 'improvePlanBadge', 'improvePlanBar');
                 }
 
                 // Step 5: Render Matched Job Opportunities
