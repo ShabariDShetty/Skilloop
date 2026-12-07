@@ -112,9 +112,54 @@ async function getJobOpportunities(req, res, next) {
     }
 }
 
+async function getStudyPlanProgress(req, res, next) {
+    try {
+        const userId = req.user.user_id;
+        const [rows] = await pool.execute(
+            'SELECT week_key, completed FROM study_plan_progress WHERE user_id = ?',
+            [userId]
+        );
+        const progress = {};
+        for (const row of rows) {
+            progress[row.week_key] = Boolean(row.completed);
+        }
+        return sendSuccess(res, { progress });
+    } catch (err) {
+        return next(err);
+    }
+}
+
+async function saveStudyPlanProgress(req, res, next) {
+    try {
+        const userId = req.user.user_id;
+        const weekKey = cleanText(req.body.week_key || '', 40);
+        const completed = req.body.completed ? 1 : 0;
+
+        if (!weekKey) {
+            return sendError(res, 'Week key is required.', 422);
+        }
+
+        await pool.execute(
+            `INSERT INTO study_plan_progress (user_id, week_key, completed)
+             VALUES (?, ?, ?)
+             ON DUPLICATE KEY UPDATE completed = VALUES(completed)`,
+            [userId, weekKey, completed]
+        );
+
+        return sendSuccess(res, {
+            week_key: weekKey,
+            completed: Boolean(completed),
+        });
+    } catch (err) {
+        return next(err);
+    }
+}
+
 module.exports = {
     searchTutorials,
     getSkillCourses,
     getLearningRoadmap,
     getJobOpportunities,
+    getStudyPlanProgress,
+    saveStudyPlanProgress,
 };
