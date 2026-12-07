@@ -7,6 +7,7 @@ const { cleanText, isValidEmail } = require('../utils/validators');
 const { sendSuccess, sendError } = require('../utils/response');
 const { isClaudeConfigured } = require('../services/claudeService');
 const { isYouTubeConfigured } = require('../services/youtubeService');
+const { ensureUserStarterData } = require('../services/starterSeedService');
 
 function getSessionStatus(req, res) {
     const csrfToken = ensureCsrfToken(req);
@@ -62,6 +63,8 @@ async function signup(req, res, next) {
             full_name: fullName,
             email,
         };
+
+        await ensureUserStarterData(user);
 
         await new Promise((resolve, reject) => {
             req.session.regenerate((err) => (err ? reject(err) : resolve()));
@@ -119,6 +122,8 @@ async function login(req, res, next) {
             full_name: userRow.full_name,
             email: userRow.email,
         };
+
+        await ensureUserStarterData(user);
 
         await new Promise((resolve, reject) => {
             req.session.regenerate((err) => (err ? reject(err) : resolve()));
