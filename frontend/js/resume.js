@@ -393,6 +393,21 @@
             });
         }
 
+        // Enforce 1 resume per account: load existing resume automatically if ?id= omitted
+        let idParam = Number(getQueryParam('id') || 0);
+        if (!idParam) {
+            try {
+                const listRes = await apiRequest('resumes', { method: 'GET' });
+                if (Array.isArray(listRes.resumes) && listRes.resumes.length > 0) {
+                    idParam = Number(listRes.resumes[0].resume_id);
+                    window.history.replaceState({}, '', `create-resume.html?id=${idParam}`);
+                    showAlert('resumeAlert', 'Only one resume is allowed per account. Your saved resume is loaded below for editing.', 'info');
+                }
+            } catch (err) {
+                // Non-blocking fallback
+            }
+        }
+
         // Load saved profile skills for quick-pick
         try {
             const prof = await apiRequest('profile', { method: 'GET' });
@@ -419,7 +434,6 @@
             }
 
             // Pre-fill personal details if creating new resume
-            const idParam = Number(getQueryParam('id') || 0);
             if (!idParam && prof.profile) {
                 document.getElementById('fullName').value = prof.profile.full_name || '';
                 document.getElementById('email').value = prof.profile.email || '';
@@ -432,8 +446,7 @@
             // Non-blocking
         }
 
-        // Load existing resume if ?id= is present
-        const idParam = Number(getQueryParam('id') || 0);
+        // Load existing resume if ?id= is present or user already has 1 resume
         if (idParam > 0) {
             editingResumeId = idParam;
             const titleEl = document.getElementById('builderPageTitle');
