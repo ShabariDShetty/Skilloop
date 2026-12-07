@@ -39,7 +39,7 @@ CREATE TABLE IF NOT EXISTS resumes (
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (resume_id),
-    KEY idx_resumes_user_id (user_id),
+    UNIQUE KEY uq_resumes_user_id (user_id),
     KEY idx_resumes_updated_at (updated_at),
     CONSTRAINT fk_resumes_user FOREIGN KEY (user_id) REFERENCES users (user_id) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -126,7 +126,7 @@ CREATE TABLE IF NOT EXISTS uploaded_resumes (
     extracted_text LONGTEXT NOT NULL,
     uploaded_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (upload_id),
-    KEY idx_uploaded_resumes_user_id (user_id),
+    UNIQUE KEY uq_uploaded_resumes_user_id (user_id),
     CONSTRAINT fk_uploaded_resumes_user FOREIGN KEY (user_id) REFERENCES users (user_id) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -252,6 +252,37 @@ async function ensureTrackingSchema(conn) {
             (SELECT COUNT(*) FROM user_sessions us WHERE us.user_id = u.user_id AND us.expires > UNIX_TIMESTAMP() * 1000) AS active_sessions
         FROM users u
     `);
+
+    // Enforce 1-to-1 User <-> Resume and User <-> Uploaded Resume constraints cleanly
+    const [resUqRows] = await conn.execute(
+        `SELECT INDEX_NAME
+         FROM INFORMATION_SCHEMA.STATISTICS
+         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'resumes' AND INDEX_NAME = 'uq_resumes_user_id'`
+    );
+    if (!resUqRows.length) {
+        await conn.query(`
+            DELETE r1 FROM resumes r1
+            INNER JOIN resumes r2
+              ON r1.user_id = r2.user_id
+             AND (r1.updated_at < r2.updated_at OR (r1.updated_at = r2.updated_at AND r1.resume_id < r2.resume_id))
+        `);
+        await conn.query('ALTER TABLE resumes ADD UNIQUE KEY uq_resumes_user_id (user_id)');
+    }
+
+    const [upUqRows] = await conn.execute(
+        `SELECT INDEX_NAME
+         FROM INFORMATION_SCHEMA.STATISTICS
+         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'uploaded_resumes' AND INDEX_NAME = 'uq_uploaded_resumes_user_id'`
+    );
+    if (!upUqRows.length) {
+        await conn.query(`
+            DELETE u1 FROM uploaded_resumes u1
+            INNER JOIN uploaded_resumes u2
+              ON u1.user_id = u2.user_id
+             AND (u1.uploaded_at < u2.uploaded_at OR (u1.uploaded_at = u2.uploaded_at AND u1.upload_id < u2.upload_id))
+        `);
+        await conn.query('ALTER TABLE uploaded_resumes ADD UNIQUE KEY uq_uploaded_resumes_user_id (user_id)');
+    }
 }
 
 async function initDatabase() {
