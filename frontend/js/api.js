@@ -85,12 +85,19 @@
             body = JSON.stringify(body);
         }
 
-        const response = await fetch(`${API_BASE}/${cleanEndpoint}`, {
-            method,
-            headers,
-            body,
-            credentials: 'include',
-        });
+        let response;
+        try {
+            response = await fetch(`${API_BASE}/${cleanEndpoint}`, {
+                method,
+                headers,
+                body,
+                credentials: 'include',
+            });
+        } catch (networkErr) {
+            throw new Error(
+                `Cannot reach the backend API (${BACKEND_URL}). Please make sure the Node.js backend and MySQL server are running.`
+            );
+        }
 
         let data;
         try {
