@@ -7,7 +7,6 @@ const { cleanText, isValidEmail } = require('../utils/validators');
 const { sendSuccess, sendError } = require('../utils/response');
 const { isClaudeConfigured } = require('../services/claudeService');
 const { isYouTubeConfigured } = require('../services/youtubeService');
-const { ensureUserStarterData } = require('../services/starterSeedService');
 
 function getSessionStatus(req, res) {
     const csrfToken = ensureCsrfToken(req);
@@ -25,11 +24,14 @@ function getSessionStatus(req, res) {
 }
 
 async function signup(req, res, next) {
+    const conn = await pool.getConnection();
+    let inTransaction = false;
     try {
         const fullName = cleanText(req.body.full_name, 100);
         const email = cleanText(req.body.email, 150).toLowerCase();
         const password = String(req.body.password || '');
-        const confirmPassword = String(req.body.confirm_password || '');
+        const confirmPassword =
+            req.body.confirm_password !== undefined ? String(req.body.confirm_password) : password;
 
         if (!fullName || fullName.length < 2) {
             return sendError(res, 'Please enter your full name (at least 2 characters).', 422);
@@ -44,19 +46,27 @@ async function signup(req, res, next) {
             return sendError(res, 'Passwords do not match.', 422);
         }
 
-        const [existing] = await pool.execute(
+        await conn.beginTransaction();
+        inTransaction = true;
+
+        const [existing] = await conn.execute(
             'SELECT user_id FROM users WHERE email = ? LIMIT 1',
             [email]
         );
         if (existing.length) {
+            await conn.rollback();
+            inTransaction = false;
             return sendError(res, 'An account with this email already exists.', 409);
         }
 
         const passwordHash = await bcrypt.hash(password, 10);
-        const [result] = await pool.execute(
+        const [result] = await conn.execute(
             'INSERT INTO users (full_name, email, password) VALUES (?, ?, ?)',
             [fullName, email, passwordHash]
         );
+
+        await conn.commit();
+        inTransaction = false;
 
         const user = {
             user_id: result.insertId,
@@ -64,14 +74,16 @@ async function signup(req, res, next) {
             email,
         };
 
-        await ensureUserStarterData(user);
-
         await new Promise((resolve, reject) => {
             req.session.regenerate((err) => (err ? reject(err) : resolve()));
         });
 
         req.session.user = user;
         const csrfToken = rotateCsrfToken(req);
+
+        await new Promise((resolve, reject) => {
+            req.session.save((err) => (err ? reject(err) : resolve()));
+        });
 
         return sendSuccess(
             res,
@@ -83,7 +95,15 @@ async function signup(req, res, next) {
             201
         );
     } catch (err) {
+        if (inTransaction) {
+            await conn.rollback().catch(() => {});
+        }
+        if (err && err.code === 'ER_DUP_ENTRY') {
+            return sendError(res, 'An account with this email already exists.', 409);
+        }
         return next(err);
+    } finally {
+        conn.release();
     }
 }
 
@@ -123,14 +143,16 @@ async function login(req, res, next) {
             email: userRow.email,
         };
 
-        await ensureUserStarterData(user);
-
         await new Promise((resolve, reject) => {
             req.session.regenerate((err) => (err ? reject(err) : resolve()));
         });
 
         req.session.user = user;
         const csrfToken = rotateCsrfToken(req);
+
+        await new Promise((resolve, reject) => {
+            req.session.save((err) => (err ? reject(err) : resolve()));
+        });
 
         return sendSuccess(res, {
             message: 'Login successful.',
