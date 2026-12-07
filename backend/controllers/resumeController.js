@@ -10,7 +10,7 @@ const {
     syncResumeExperience,
     fetchCompleteResume,
 } = require('../services/resumeService');
-const { sendSuccess } = require('../utils/response');
+const { sendSuccess, sendError } = require('../utils/response');
 
 async function listResumes(req, res, next) {
     try {
@@ -55,6 +55,19 @@ async function createResume(req, res, next) {
 
         await conn.beginTransaction();
 
+        const [existing] = await conn.execute(
+            'SELECT resume_id FROM resumes WHERE user_id = ? LIMIT 1',
+            [userId]
+        );
+        if (existing.length) {
+            await conn.rollback();
+            return sendError(
+                res,
+                'Only one resume is allowed per account. Please edit or delete your existing resume.',
+                409
+            );
+        }
+
         const [result] = await conn.execute(
             `INSERT INTO resumes (
                 user_id, resume_title, full_name, email, phone, location,
@@ -94,6 +107,13 @@ async function createResume(req, res, next) {
         );
     } catch (err) {
         await conn.rollback().catch(() => {});
+        if (err && err.code === 'ER_DUP_ENTRY') {
+            return sendError(
+                res,
+                'Only one resume is allowed per account. Please edit or delete your existing resume.',
+                409
+            );
+        }
         return next(err);
     } finally {
         conn.release();
@@ -154,6 +174,13 @@ async function updateResume(req, res, next) {
         });
     } catch (err) {
         await conn.rollback().catch(() => {});
+        if (err && err.code === 'ER_DUP_ENTRY') {
+            return sendError(
+                res,
+                'Only one resume is allowed per account. Please edit or delete your existing resume.',
+                409
+            );
+        }
         return next(err);
     } finally {
         conn.release();
