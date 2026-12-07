@@ -10,7 +10,7 @@ async function getProfile(req, res, next) {
         const userId = req.user.user_id;
 
         const [userRows] = await pool.execute(
-            `SELECT user_id, full_name, email, phone, location, linkedin_url, portfolio_url, created_at
+            `SELECT user_id, full_name, email, phone, location, linkedin_url, portfolio_url, last_login_at, login_count, created_at
              FROM users WHERE user_id = ? LIMIT 1`,
             [userId]
         );
