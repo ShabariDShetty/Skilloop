@@ -75,16 +75,35 @@
         const container = document.getElementById('recentResumesList');
         if (!container) return;
 
+        const primaryCta = document.querySelector('.page-header a[href^="create-resume.html"]');
+        const secondaryCta = document.querySelector('a.btn-soft[href^="create-resume.html"]');
+
         if (!resumes.length) {
+            if (primaryCta) {
+                primaryCta.textContent = '+ Create New Resume';
+                primaryCta.href = 'create-resume.html';
+            }
+            if (secondaryCta) {
+                secondaryCta.classList.remove('hidden');
+            }
             container.innerHTML = `
                 <div class="card" style="text-align: center; padding: 36px 20px;">
-                    <h3 style="margin-bottom: 8px;">No resumes created yet</h3>
+                    <h3 style="margin-bottom: 8px;">No resume created yet</h3>
                     <p style="color: var(--text-muted); margin-bottom: 18px;">
-                        Create your first professional resume from scratch or upload an existing one for Claude AI suggestions.
+                        Create your resume from scratch or upload an existing one for AI skill matching.
                     </p>
-                    <a href="create-resume.html" class="btn btn-primary">Create Your First Resume</a>
+                    <a href="create-resume.html" class="btn btn-primary">Create Your Resume</a>
                 </div>`;
             return;
+        }
+
+        const primaryResumeId = Number(resumes[0].resume_id);
+        if (primaryCta) {
+            primaryCta.textContent = 'Edit My Resume';
+            primaryCta.href = `create-resume.html?id=${primaryResumeId}`;
+        }
+        if (secondaryCta) {
+            secondaryCta.classList.add('hidden');
         }
 
         container.innerHTML = resumes.map((r) => `
